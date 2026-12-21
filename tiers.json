@@ -108,5 +108,10 @@
     "ign": "anabatic",
     "gamemode": "Bed",
     "tier": "HT4"
+  },
+  {
+    "ign": "anabatic",
+    "gamemode": "Spear",
+    "tier": "LT3"
   }
 ]
