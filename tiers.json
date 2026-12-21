@@ -1,1 +1,27 @@
-[]
+[
+  {
+    "ign": "anabatic",
+    "gamemode": "Sword",
+    "tier": "HT3"
+  },
+  {
+    "ign": "anabatic",
+    "gamemode": "Axe",
+    "tier": "LT3"
+  },
+  {
+    "ign": "anabatic",
+    "gamemode": "Diamond Pot",
+    "tier": "HT3"
+  },
+  {
+    "ign": "anabatic",
+    "gamemode": "UHC",
+    "tier": "HT4"
+  },
+  {
+    "ign": "anabatic",
+    "gamemode": "Diamond SMP",
+    "tier": "HT4"
+  }
+]
