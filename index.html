@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AstrelTiers</title>
+  <style>
+    :root {
+      --bg: #07060b;
+      --panel: #11101a;
+      --edge: #2a2640;
+      --text: #f4f2ff;
+      --muted: #7d7896;
+      --hot: #ff2e63;
+      --fire: #ff8a00;
+      --volt: #00e0ff;
+      --lt: #7fa0ff;
+      --mt: #00ff9c;
+      --ht: #ffd000;
+      --discord: #5865f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255,46,99,0.25), transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(0,224,255,0.18), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 36px 18px 80px; }
+
+    /* Header */
+    .hero { text-align: center; padding: 28px 0 20px; }
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(42px, 9vw, 84px);
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: -2px;
+      background: linear-gradient(90deg, var(--hot), var(--fire), var(--ht));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      font-size: 12px;
+    }
+    @keyframes pulse {
+      0%, 100% { filter: drop-shadow(0 0 16px rgba(255,46,99,0.35)); }
+      50% { filter: drop-shadow(0 0 30px rgba(255,138,0,0.6)); }
+    }
+
+    /* Queue banner */
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, rgba(0,255,156,0.16), transparent);
+      border-left: 4px solid var(--mt);
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--mt);
+      margin-bottom: 22px;
+    }
+    .banner::before {
+      content: "";
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--mt);
+      box-shadow: 0 0 10px var(--mt);
+      margin-right: 8px;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .banner-text { flex: 1; }
+    .discord-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: var(--discord);
+      color: #fff;
+      transition: transform 0.15s, box-shadow 0.15s;
+      flex-shrink: 0;
+    }
+    .discord-link:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 18px rgba(88,101,242,0.6);
+    }
+
+    /* Mode tabs */
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .tab {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      color: var(--muted);
+      padding: 11px 20px;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 13px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      transition: transform 0.15s, color 0.15s, background 0.15s;
+    }
+    .tab:hover { transform: translateY(-2px); color: var(--text); }
+    .tab.active {
+      background: linear-gradient(135deg, var(--hot), var(--fire));
+      color: #fff;
+      box-shadow: 0 0 22px rgba(255,46,99,0.5);
+      border-color: transparent;
+    }
+
+    /* Search */
+    .search { position: relative; margin-bottom: 22px; }
+    .search input {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      border-radius: 0;
+      color: var(--text);
+      padding: 15px 18px 15px 44px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search input:focus {
+      border-color: var(--volt);
+      box-shadow: 0 0 0 3px rgba(0,224,255,0.15);
+    }
+    .search::before {
+      content: "⌕";
+      position: absolute;
+      left: 16px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--volt);
+      font-size: 20px;
+    }
+
+    /* Rows */
+    .row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, var(--panel), #0c0b13);
+      border: 1px solid var(--edge);
+      padding: 14px 18px 14px 0;
+      margin-bottom: 10px;
+      overflow: hidden;
+      animation: slideIn 0.4s ease both;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .row::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--tier-color, var(--edge));
+      box-shadow: 0 0 14px var(--tier-color, transparent);
+    }
+    .row:hover {
+      transform: translateX(6px) scale(1.01);
+      border-color: var(--tier-color, var(--edge));
+      box-shadow: 0 0 26px -6px var(--tier-color, transparent);
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .rank {
+      font-size: 30px;
+      font-weight: 900;
+      font-style: italic;
+      text-align: center;
+      color: var(--muted);
+    }
+    .row.top1 .rank { color: var(--ht); text-shadow: 0 0 16px var(--ht); }
+    .row.top2 .rank { color: #d9e2ff; text-shadow: 0 0 12px #8aa0ff; }
+    .row.top3 .rank { color: var(--fire); text-shadow: 0 0 12px var(--fire); }
+
+    .name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge {
+      font-size: 14px;
+      font-weight: 900;
+      padding: 8px 16px;
+      color: #000;
+      background: var(--tier-color);
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      box-shadow: 0 0 18px -2px var(--tier-color);
+      letter-spacing: 1px;
+    }
+
+    .LT { --tier-color: var(--lt); }
+    .MT { --tier-color: var(--mt); }
+    .HT { --tier-color: var(--ht); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 60px 0;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>AstrelTiers</h1>
+      <p>Prove it. Get ranked.</p>
+    </header>
+
+    <div class="banner">
+      <span class="banner-text">Test now. Queues are open.</span>
+      <a class="discord-link" href="https://discord.gg/zdHEpaBcbM" target="_blank" rel="noopener" aria-label="Join our Discord">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path fill="currentColor" d="M20.3 4.4A18.3 18.3 0 0 0 15.7 3l-.6 1.2a17 17 0 0 0-6.2 0L8.3 3a18.3 18.3 0 0 0-4.6 1.4C.8 8.7.1 12.9.5 17a18.4 18.4 0 0 0 5.6 2.9l1.2-2a11.8 11.8 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.8 0l.5.4c-.6.4-1.2.7-1.9.9l1.2 2a18.4 18.4 0 0 0 5.6-2.9c.5-4.8-.8-8.9-3.1-12.6zM8 14.6c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3zm8 0c-1.1 0-2-1-2-2.3s.9-2.3 2-2.3 2 1 2 2.3-.9 2.3-2 2.3z"/>
+        </svg>
+      </a>
+    </div>
+
+    <nav class="tabs" id="tabs"></nav>
+
+    <div class="search">
+      <input type="search" id="search" placeholder="Search IGN">
+    </div>
+
+    <main id="list"></main>
+  </div>
+
+  <script>
+    const GAMEMODES = ["Cart", "Diamond SMP", "Diamond Pot", "Sword", "UHC", "Axe"];
+    const MODES = ["Overall", ...GAMEMODES];
+    const TIER_ORDER = ["LT5","LT4","LT3","LT2","LT1","MT5","MT4","MT3","MT2","MT1","HT5","HT4","HT3","HT2","HT1"];
+
+    let players = [];
+    let activeMode = "Overall";
+
+    function tierClass(tier) {
+      return tier.startsWith("HT") ? "HT" : tier.startsWith("MT") ? "MT" : "LT";
+    }
+
+    // Overall shows each player's highest tier across every gamemode.
+    function bestPerPlayer() {
+      const best = {};
+      players.forEach(p => {
+        const key = p.ign.toLowerCase();
+        const rank = TIER_ORDER.indexOf(p.tier);
+        if (!best[key] || rank > TIER_ORDER.indexOf(best[key].tier)) {
+          best[key] = { ign: p.ign, tier: p.tier };
+        }
+      });
+      return Object.values(best);
+    }
+
+    function renderTabs() {
+      const tabs = document.getElementById("tabs");
+      tabs.innerHTML = "";
+      MODES.forEach(mode => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (mode === activeMode ? " active" : "");
+        btn.textContent = mode;
+        btn.onclick = () => { activeMode = mode; renderTabs(); renderList(); };
+        tabs.appendChild(btn);
+      });
+    }
+
+    function renderList() {
+      const query = document.getElementById("search").value.trim().toLowerCase();
+      const list = document.getElementById("list");
+
+      const source = activeMode === "Overall"
+        ? bestPerPlayer()
+        : players.filter(p => p.gamemode === activeMode);
+
+      const rows = source
+        .filter(p => p.ign.toLowerCase().includes(query))
+        .sort((a, b) => TIER_ORDER.indexOf(b.tier) - TIER_ORDER.indexOf(a.tier));
+
+      if (rows.length === 0) {
+        list.innerHTML = `<div class="empty">No players in ${escapeHtml(activeMode)} yet</div>`;
+        return;
+      }
+
+      list.innerHTML = rows.map((p, i) => `
+        <div class="row ${tierClass(p.tier)} ${i < 3 ? "top" + (i + 1) : ""}" style="animation-delay:${i * 0.04}s">
+          <div class="rank">${i + 1}</div>
+          <div class="name">${escapeHtml(p.ign)}</div>
+          <div class="badge">${escapeHtml(p.tier)}</div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    document.getElementById("search").addEventListener("input", renderList);
+
+    // Loads tiers.json: a list of {ign, gamemode, tier} objects.
+    fetch("tiers.json")
+      .then(res => res.ok ? res.json() : [])
+      .catch(() => [])
+      .then(data => {
+        players = data;
+        renderTabs();
+        renderList();
+      });
+  </script>
+</body>
+</html>
