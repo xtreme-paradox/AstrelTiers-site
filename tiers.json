@@ -208,5 +208,10 @@
     "ign": "TheRandomizer",
     "gamemode": "UHC",
     "tier": "HT4"
+  },
+  {
+    "ign": "TheRandomizer",
+    "gamemode": "Speed",
+    "tier": "LT1"
   }
 ]
