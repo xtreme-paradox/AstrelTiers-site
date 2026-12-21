@@ -24,6 +24,7 @@
       --bronze: #e0894a;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       background: var(--sun);
@@ -99,42 +100,77 @@
     .discord-link:hover { transform: translate(-2px,-2px) rotate(-2deg); }
     .discord-link:active { transform: translate(3px,3px); box-shadow: 0 0 0 var(--ink); }
 
-    /* Tabs */
+    /* Sticky navigation bar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      margin: 0 -20px 22px;
+      padding-left: 20px;
+      padding-right: 20px;
+      background: var(--sun);
+      border-bottom: 3px solid var(--ink);
+    }
     .tabs {
+      flex: 1;
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 22px;
+      gap: 8px;
+      min-width: 0;
     }
     .tab {
       font: inherit;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--ink);
       background: var(--white);
-      border: 3px solid var(--ink);
+      border: 2.5px solid var(--ink);
       border-radius: 999px;
-      padding: 8px 16px;
+      padding: 6px 14px;
       cursor: pointer;
-      box-shadow: 3px 3px 0 var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
       transition: transform 0.12s, background 0.12s;
     }
-    .tab:hover { transform: translateY(-2px) rotate(-1deg); }
-    .tab:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+    .tab:hover { transform: translateY(-2px); }
+    .tab:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
     .tab.active { background: var(--pink); color: var(--white); }
 
-    /* Search */
+    .info-btn {
+      flex-shrink: 0;
+      width: 38px; height: 38px;
+      font: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--white);
+      border: 2.5px solid var(--ink);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.12s;
+    }
+    .info-btn:hover { transform: translateY(-2px) rotate(8deg); }
+    .info-btn:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
+
+    /* Search and result count */
     .search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       background: var(--white);
       border: 4px solid var(--ink);
       border-radius: 22px;
       box-shadow: 6px 6px 0 var(--ink);
       padding: 4px 18px;
-      margin-bottom: 26px;
+      margin-bottom: 10px;
     }
     .search input {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       border: none;
       background: transparent;
       font: inherit;
@@ -145,6 +181,20 @@
       outline: none;
     }
     .search input::placeholder { color: var(--ink-soft); }
+    .kbd {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      border: 2px solid var(--ink-soft);
+      border-radius: 8px;
+      padding: 1px 8px;
+    }
+    .count {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin: 0 4px 16px;
+    }
 
     /* Player cards */
     .list { display: grid; gap: 16px; }
@@ -248,17 +298,110 @@
       box-shadow: 6px 6px 0 var(--ink);
     }
 
+    /* Points and ranks dialog */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(27,21,48,0.45);
+    }
+    .modal[hidden] { display: none; }
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--white);
+      border: 4px solid var(--ink);
+      border-radius: 24px;
+      box-shadow: 8px 8px 0 var(--ink);
+      padding: 22px 24px 26px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .sheet-head h2 { margin: 0; font-size: 26px; font-weight: 700; }
+    .close-btn {
+      font: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      width: 36px; height: 36px;
+      background: var(--white);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .close-btn:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
+    .sheet h3 { font-size: 18px; font-weight: 700; margin: 22px 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 2px solid #eee6d8; }
+    th { font-weight: 600; color: var(--ink-soft); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+    td.num { font-weight: 700; }
+    .pill {
+      display: inline-block;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 1px 10px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .pill.LT { background: var(--lt); }
+    .pill.MT { background: var(--mt); }
+    .pill.HT { background: var(--ht); }
+    .ranks { list-style: none; padding: 0; margin: 0; }
+    .ranks li {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 2px solid #eee6d8;
+      font-size: 15px;
+    }
+    .ranks li span:last-child { color: var(--ink-soft); font-weight: 600; }
+
+    /* Back to top */
+    .totop {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      width: 46px; height: 46px;
+      font: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--teal);
+      border: 3px solid var(--ink);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.12s;
+    }
+    .totop.show { opacity: 1; pointer-events: auto; }
+    .totop:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
+
     @media (max-width: 560px) {
       .place { min-width: 46px; font-size: 20px; }
       .face { width: 60px; height: 60px; }
       .face img { width: 52px; height: 52px; }
       .name { font-size: 20px; }
       .row { gap: 10px; padding-right: 12px; }
+      .kbd { display: none; }
+      .navbar { position: sticky; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap" id="top">
     <header class="title">
       <h1>AstrelTiers</h1><br>
       <p>Get tested. Get ranked. Get famous.</p>
@@ -274,13 +417,54 @@
       </a>
     </div>
 
-    <nav class="tabs" id="tabs"></nav>
-
-    <div class="search">
-      <input type="search" id="search" placeholder="Search a player...">
+    <div class="navbar">
+      <nav class="tabs" id="tabs" aria-label="Gamemodes"></nav>
+      <button class="info-btn" id="info-btn" aria-label="Show points and ranks">i</button>
     </div>
 
+    <div class="search">
+      <input type="search" id="search" placeholder="Search a player..." aria-label="Search players">
+      <span class="kbd" aria-hidden="true">/</span>
+    </div>
+    <div class="count" id="count"></div>
+
     <main class="list" id="list"></main>
+  </div>
+
+  <button class="totop" id="totop" aria-label="Back to top">↑</button>
+
+  <div class="modal" id="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="sheet-head">
+        <h2 id="modal-title">Points and ranks</h2>
+        <button class="close-btn" id="close-btn" aria-label="Close">×</button>
+      </div>
+
+      <h3>Points per tier</h3>
+      <table>
+        <thead>
+          <tr><th>Tier</th><th>High</th><th>Mid</th><th>Low</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="pill HT">Tier 1</span></td><td class="num">60</td><td class="num">52</td><td class="num">45</td></tr>
+          <tr><td><span class="pill HT">Tier 2</span></td><td class="num">30</td><td class="num">25</td><td class="num">20</td></tr>
+          <tr><td><span class="pill HT">Tier 3</span></td><td class="num">10</td><td class="num">8</td><td class="num">6</td></tr>
+          <tr><td><span class="pill HT">Tier 4</span></td><td class="num">4</td><td class="num">3</td><td class="num">3</td></tr>
+          <tr><td><span class="pill HT">Tier 5</span></td><td class="num">2</td><td class="num">1</td><td class="num">1</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Rank titles</h3>
+      <ul class="ranks">
+        <li><span>Combat Grandmaster</span><span>400+ points</span></li>
+        <li><span>Combat Master</span><span>250+ points</span></li>
+        <li><span>Combat Ace</span><span>100+ points</span></li>
+        <li><span>Combat Specialist</span><span>50+ points</span></li>
+        <li><span>Combat Cadet</span><span>20+ points</span></li>
+        <li><span>Combat Novice</span><span>10+ points</span></li>
+        <li><span>Rookie</span><span>Under 10 points</span></li>
+      </ul>
+    </div>
   </div>
 
   <script>
@@ -291,6 +475,15 @@
       { name: "Sword", icon: "🗡️" },
       { name: "UHC", icon: "❤️" },
       { name: "Axe", icon: "🪓" },
+      { name: "Speed", icon: "💨" },
+      { name: "Mace", icon: "🔨" },
+      { name: "Spear", icon: "🔱" },
+      { name: "Crystal", icon: "🔮" },
+      { name: "Nethpot", icon: "🔥" },
+      { name: "SMP", icon: "🌍" },
+      { name: "Creeper", icon: "💥" },
+      { name: "Bed", icon: "🛏️" },
+      { name: "Bow", icon: "🏹" },
     ];
     const TABS = ["Overall", ...MODES.map(m => m.name)];
 
@@ -316,6 +509,8 @@
     let records = [];
     let activeTab = "Overall";
 
+    const slugOf = name => name.toLowerCase().replace(/\s+/g, "-");
+
     function rankTitle(points) {
       return RANKS.find(([min]) => points >= min)[1];
     }
@@ -337,8 +532,7 @@
         byName[key].tiers[r.gamemode] = r.tier;
       });
       return Object.values(byName).map(p => {
-        const tierList = Object.values(p.tiers);
-        const best = tierList.sort((a, b) => POINTS[b] - POINTS[a])[0];
+        const best = Object.values(p.tiers).sort((a, b) => POINTS[b] - POINTS[a])[0];
         const total = Object.values(p.tiers).reduce((sum, t) => sum + POINTS[t], 0);
         return { ...p, best, total };
       });
@@ -361,6 +555,13 @@
         </span>`;
     }
 
+    function setActive(name) {
+      activeTab = name;
+      history.replaceState(null, "", "#" + slugOf(name));
+      renderTabs();
+      renderList();
+    }
+
     function renderTabs() {
       const tabs = document.getElementById("tabs");
       tabs.innerHTML = "";
@@ -368,7 +569,8 @@
         const btn = document.createElement("button");
         btn.className = "tab" + (name === activeTab ? " active" : "");
         btn.textContent = name;
-        btn.onclick = () => { activeTab = name; renderTabs(); renderList(); };
+        btn.setAttribute("aria-pressed", String(name === activeTab));
+        btn.onclick = () => setActive(name);
         tabs.appendChild(btn);
       });
     }
@@ -376,6 +578,7 @@
     function renderList() {
       const query = document.getElementById("search").value.trim().toLowerCase();
       const list = document.getElementById("list");
+      const count = document.getElementById("count");
       const players = buildPlayers().filter(p => p.ign.toLowerCase().includes(query));
 
       let rows;
@@ -403,8 +606,10 @@
           });
       }
 
+      count.textContent = rows.length === 1 ? "1 player" : `${rows.length} players`;
+
       if (rows.length === 0) {
-        list.innerHTML = `<div class="empty">Nobody in ${escapeHtml(activeTab)} yet. Be the first!</div>`;
+        list.innerHTML = `<div class="empty">${query ? "No player matches that search." : `Nobody in ${escapeHtml(activeTab)} yet. Be the first!`}</div>`;
         return;
       }
 
@@ -430,7 +635,33 @@
       return div.innerHTML;
     }
 
+    // Points and ranks dialog
+    const modal = document.getElementById("modal");
+    const openModal = () => { modal.hidden = false; document.getElementById("close-btn").focus(); };
+    const closeModal = () => { modal.hidden = true; document.getElementById("info-btn").focus(); };
+    document.getElementById("info-btn").addEventListener("click", openModal);
+    document.getElementById("close-btn").addEventListener("click", closeModal);
+    modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+    // Back to top
+    const totop = document.getElementById("totop");
+    window.addEventListener("scroll", () => totop.classList.toggle("show", window.scrollY > 400));
+    totop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+    // Search, keyboard shortcuts, and linkable tabs
     document.getElementById("search").addEventListener("input", renderList);
+    document.addEventListener("keydown", e => {
+      const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName);
+      if (e.key === "Escape" && !modal.hidden) closeModal();
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        document.getElementById("search").focus();
+      }
+    });
+    window.addEventListener("hashchange", () => {
+      const match = TABS.find(name => slugOf(name) === location.hash.slice(1));
+      if (match && match !== activeTab) setActive(match);
+    });
 
     // Loads tiers.json: a list of {ign, gamemode, tier} objects.
     fetch("tiers.json")
@@ -438,6 +669,8 @@
       .catch(() => [])
       .then(data => {
         records = data;
+        const match = TABS.find(name => slugOf(name) === location.hash.slice(1));
+        activeTab = match || "Overall";
         renderTabs();
         renderList();
       });
