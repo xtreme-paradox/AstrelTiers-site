@@ -203,5 +203,10 @@
     "ign": "TheRandomizer",
     "gamemode": "SMP",
     "tier": "HT3"
+  },
+  {
+    "ign": "TheRandomizer",
+    "gamemode": "UHC",
+    "tier": "HT4"
   }
 ]
