@@ -213,5 +213,10 @@
     "ign": "TheRandomizer",
     "gamemode": "Speed",
     "tier": "LT1"
+  },
+  {
+    "ign": "TheRandomizer",
+    "gamemode": "Bow",
+    "tier": "LT4"
   }
 ]
