@@ -392,6 +392,36 @@
     .totop.show { opacity: 1; pointer-events: auto; }
     .totop:active { transform: translate(2px,2px); box-shadow: 0 0 0 var(--ink); }
 
+    .row { cursor: pointer; }
+    .row:focus-visible { outline: 4px solid var(--violet); outline-offset: 4px; }
+    .profile-top { display: flex; align-items: center; gap: 18px; margin-bottom: 4px; }
+    .face.big { width: 104px; height: 104px; flex-shrink: 0; }
+    .face.big img { width: 100%; height: 100%; }
+    .profile-place { font-size: 32px; font-weight: 700; color: var(--pink); }
+    .profile-points { font-size: 20px; font-weight: 700; }
+    .profile-rank { font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+    #profile-body h3 { font-size: 18px; font-weight: 700; margin: 22px 0 10px; }
+    .profile-modes { display: grid; gap: 8px; }
+    .profile-mode {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-weight: 600;
+    }
+    .profile-mode .mode-pts { margin-left: auto; font-size: 14px; color: var(--ink-soft); }
+    .tier-pill {
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--tier-color);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 1px 10px;
+    }
+    .profile-empty { color: var(--ink-soft); font-weight: 600; }
+
     @media (max-width: 560px) {
       .place { min-width: 46px; font-size: 20px; }
       .face { width: 60px; height: 60px; }
@@ -432,6 +462,16 @@
     <div class="count" id="count"></div>
 
     <main class="list" id="list"></main>
+  </div>
+
+  <div class="modal" id="profile-modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+      <div class="sheet-head">
+        <h2 id="profile-title"></h2>
+        <button class="close-btn" id="profile-close" aria-label="Close profile">×</button>
+      </div>
+      <div id="profile-body"></div>
+    </div>
   </div>
 
   <button class="totop" id="totop" aria-label="Back to top">↑</button>
@@ -618,7 +658,7 @@
       }
 
       list.innerHTML = rows.map((r, i) => `
-        <div class="row ${r.tierClass}" style="animation-delay:${i * 0.05}s">
+        <div class="row ${r.tierClass}" data-ign="${escapeHtml(r.ign)}" role="button" tabindex="0" style="animation-delay:${i * 0.05}s">
           <div class="place ${placeClass(i)}">#${i + 1}</div>
           <div class="face">
             <img src="${skinUrl(r.ign)}" alt="${escapeHtml(r.ign)} skin" loading="lazy"
@@ -646,6 +686,66 @@
     document.getElementById("info-btn").addEventListener("click", openModal);
     document.getElementById("close-btn").addEventListener("click", closeModal);
     modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+    // Player profile popup
+    const profileModal = document.getElementById("profile-modal");
+
+    function openProfile(ign) {
+      const players = buildPlayers().sort((a, b) => b.total - a.total);
+      const index = players.findIndex(p => p.ign === ign);
+      if (index < 0) return;
+      const p = players[index];
+
+      const modes = MODES.filter(m => p.tiers[m.name]).map(m => {
+        const tier = p.tiers[m.name];
+        return `
+          <div class="profile-mode">
+            <span aria-hidden="true">${m.icon}</span>
+            <span>${escapeHtml(m.name)}</span>
+            <span class="tier-pill ${tierClass(tier)}">${escapeHtml(tier)}</span>
+            <span class="mode-pts">${POINTS[tier]} pts</span>
+          </div>`;
+      }).join("") || `<p class="profile-empty">No tests yet.</p>`;
+
+      document.getElementById("profile-title").textContent = p.ign;
+      document.getElementById("profile-body").innerHTML = `
+        <div class="profile-top">
+          <div class="face big">
+            <img src="${skinUrl(p.ign)}" alt="${escapeHtml(p.ign)} skin" onerror="this.style.visibility='hidden'">
+          </div>
+          <div>
+            <div class="profile-place">#${index + 1}</div>
+            <div class="profile-points">${p.total} points</div>
+            <div class="profile-rank">${escapeHtml(rankTitle(p.total))}</div>
+          </div>
+        </div>
+        <h3>Tiers</h3>
+        <div class="profile-modes">${modes}</div>`;
+
+      profileModal.hidden = false;
+      document.getElementById("profile-close").focus();
+    }
+
+    function closeProfile() {
+      profileModal.hidden = true;
+    }
+
+    const listEl = document.getElementById("list");
+    listEl.addEventListener("click", e => {
+      const row = e.target.closest(".row");
+      if (row) openProfile(row.dataset.ign);
+    });
+    listEl.addEventListener("keydown", e => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("row")) {
+        e.preventDefault();
+        openProfile(e.target.dataset.ign);
+      }
+    });
+    document.getElementById("profile-close").addEventListener("click", closeProfile);
+    profileModal.addEventListener("click", e => { if (e.target === profileModal) closeProfile(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !profileModal.hidden) closeProfile();
+    });
 
     // Back to top
     const totop = document.getElementById("totop");
