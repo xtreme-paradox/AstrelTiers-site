@@ -188,5 +188,10 @@
     "ign": "TheRandomizer",
     "gamemode": "Mace",
     "tier": "MT3"
+  },
+  {
+    "ign": "TheRandomizer",
+    "gamemode": "Axe",
+    "tier": "LT2"
   }
 ]
