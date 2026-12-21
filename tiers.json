@@ -193,5 +193,10 @@
     "ign": "TheRandomizer",
     "gamemode": "Axe",
     "tier": "LT2"
+  },
+  {
+    "ign": "TheRandomizer",
+    "gamemode": "Sword",
+    "tier": "HT3"
   }
 ]
