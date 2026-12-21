@@ -112,7 +112,9 @@
       margin: 0 -20px 22px;
       padding-left: 20px;
       padding-right: 20px;
-      background: var(--sun);
+      background-color: var(--sun);
+      background-image: radial-gradient(rgba(27,21,48,0.12) 2px, transparent 2px);
+      background-size: 22px 22px;
       border-bottom: 3px solid var(--ink);
     }
     .tabs {
@@ -241,9 +243,10 @@
       overflow: hidden;
     }
     .face img {
-      width: 64px; height: 64px;
+      width: 100%; height: 100%;
       image-rendering: pixelated;
       display: block;
+      object-fit: cover;
     }
 
     .info { min-width: 0; flex: 1; }
@@ -392,7 +395,7 @@
     @media (max-width: 560px) {
       .place { min-width: 46px; font-size: 20px; }
       .face { width: 60px; height: 60px; }
-      .face img { width: 52px; height: 52px; }
+      .face img { width: 100%; height: 100%; }
       .name { font-size: 20px; }
       .row { gap: 10px; padding-right: 12px; }
       .kbd { display: none; }
@@ -568,7 +571,8 @@
       TABS.forEach(name => {
         const btn = document.createElement("button");
         btn.className = "tab" + (name === activeTab ? " active" : "");
-        btn.textContent = name;
+        const icon = name === "Overall" ? "🏆" : modeIcon(name);
+        btn.innerHTML = `<span aria-hidden="true" style="margin-right:6px">${icon}</span>${escapeHtml(name)}`;
         btn.setAttribute("aria-pressed", String(name === activeTab));
         btn.onclick = () => setActive(name);
         tabs.appendChild(btn);
