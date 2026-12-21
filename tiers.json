@@ -130,6 +130,11 @@
     "tier": "LT3"
   },
   {
+    "ign": "anabatic",
+    "gamemode": "Speed",
+    "tier": "HT2"
+  },
+  {
     "ign": "rexxy____",
     "gamemode": "Cart",
     "tier": "LT4"
