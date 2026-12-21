@@ -198,5 +198,10 @@
     "ign": "TheRandomizer",
     "gamemode": "Sword",
     "tier": "HT3"
+  },
+  {
+    "ign": "TheRandomizer",
+    "gamemode": "SMP",
+    "tier": "HT3"
   }
 ]
