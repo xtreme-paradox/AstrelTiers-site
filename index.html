@@ -19,6 +19,9 @@
       --lt: #58a6ff;
       --mt: #33d17a;
       --ht: #ff7a2f;
+      --gold: #ffb800;
+      --silver: #c9d1e0;
+      --bronze: #e0894a;
     }
     * { box-sizing: border-box; }
     body {
@@ -33,10 +36,7 @@
     .wrap { max-width: 860px; margin: 0 auto; padding: 40px 20px 96px; }
 
     /* Title */
-    .title {
-      text-align: center;
-      margin-bottom: 28px;
-    }
+    .title { text-align: center; margin-bottom: 28px; }
     .title h1 {
       display: inline-block;
       margin: 0;
@@ -151,19 +151,17 @@
     .row {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 16px;
       background: var(--white);
       border: 4px solid var(--ink);
       border-radius: 24px;
-      padding: 12px 20px 12px 12px;
+      padding: 12px 20px 12px 14px;
       box-shadow: 6px 6px 0 var(--ink);
       transition: transform 0.15s, box-shadow 0.15s;
       animation: pop 0.4s cubic-bezier(.3,1.5,.5,1) both;
     }
-    .row:nth-child(odd) { transform: rotate(-0.4deg); }
-    .row:nth-child(even) { transform: rotate(0.4deg); }
     .row:hover {
-      transform: translate(-3px,-3px) rotate(0deg);
+      transform: translate(-3px,-3px);
       box-shadow: 9px 9px 0 var(--ink);
     }
     @keyframes pop {
@@ -171,32 +169,46 @@
       to { opacity: 1; transform: none; }
     }
 
+    .place {
+      flex-shrink: 0;
+      min-width: 64px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .place.p1 { color: var(--gold); text-shadow: 2px 2px 0 var(--ink); }
+    .place.p2 { color: var(--silver); text-shadow: 2px 2px 0 var(--ink); }
+    .place.p3 { color: var(--bronze); text-shadow: 2px 2px 0 var(--ink); }
+
     .face {
       flex-shrink: 0;
-      width: 84px; height: 84px;
+      width: 72px; height: 72px;
       display: flex; align-items: center; justify-content: center;
       background: var(--sun);
       border: 3px solid var(--ink);
-      border-radius: 20px;
-      perspective: 380px;
+      border-radius: 16px;
+      overflow: hidden;
     }
     .face img {
-      width: 70px; height: 70px;
+      width: 64px; height: 64px;
       image-rendering: pixelated;
-      transform: rotateX(-6deg) rotateY(-16deg);
-      transform-style: preserve-3d;
-      transition: transform 0.4s cubic-bezier(.2,.8,.2,1);
+      display: block;
     }
-    .row:hover .face img { transform: rotateX(-3deg) rotateY(22deg) scale(1.08); }
 
     .info { min-width: 0; flex: 1; }
     .name {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-bottom: 6px;
+    }
+    .meta {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin: 2px 0 8px;
     }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -237,10 +249,11 @@
     }
 
     @media (max-width: 560px) {
-      .face { width: 64px; height: 64px; }
-      .face img { width: 54px; height: 54px; }
-      .name { font-size: 21px; }
-      .row { gap: 12px; }
+      .place { min-width: 46px; font-size: 20px; }
+      .face { width: 60px; height: 60px; }
+      .face img { width: 52px; height: 52px; }
+      .name { font-size: 20px; }
+      .row { gap: 10px; padding-right: 12px; }
     }
   </style>
 </head>
@@ -279,11 +292,33 @@
       { name: "UHC", icon: "❤️" },
       { name: "Axe", icon: "🪓" },
     ];
-    const TIER_ORDER = ["LT5","LT4","LT3","LT2","LT1","MT5","MT4","MT3","MT2","MT1","HT5","HT4","HT3","HT2","HT1"];
     const TABS = ["Overall", ...MODES.map(m => m.name)];
+
+    // Points per tier, from the tier chart. Mid tiers are midpoints of High and Low.
+    const POINTS = {
+      HT1: 60, LT1: 45, MT1: 52,
+      HT2: 30, LT2: 20, MT2: 25,
+      HT3: 10, LT3: 6,  MT3: 8,
+      HT4: 4,  LT4: 3,  MT4: 3,
+      HT5: 2,  LT5: 1,  MT5: 1,
+    };
+
+    const RANKS = [
+      [400, "Combat Grandmaster"],
+      [250, "Combat Master"],
+      [100, "Combat Ace"],
+      [50, "Combat Specialist"],
+      [20, "Combat Cadet"],
+      [10, "Combat Novice"],
+      [0, "Rookie"],
+    ];
 
     let records = [];
     let activeTab = "Overall";
+
+    function rankTitle(points) {
+      return RANKS.find(([min]) => points >= min)[1];
+    }
 
     function tierClass(tier) {
       return tier.startsWith("HT") ? "HT" : tier.startsWith("MT") ? "MT" : "LT";
@@ -293,11 +328,7 @@
       return (MODES.find(m => m.name === name) || {}).icon || "";
     }
 
-    function tierRank(tier) {
-      return TIER_ORDER.indexOf(tier);
-    }
-
-    // Groups records by player so each card shows every gamemode tier.
+    // Groups records by player: their tiers per gamemode and total points.
     function buildPlayers() {
       const byName = {};
       records.forEach(r => {
@@ -306,13 +337,19 @@
         byName[key].tiers[r.gamemode] = r.tier;
       });
       return Object.values(byName).map(p => {
-        const best = Object.values(p.tiers).sort((a, b) => tierRank(b) - tierRank(a))[0];
-        return { ...p, best };
+        const tierList = Object.values(p.tiers);
+        const best = tierList.sort((a, b) => POINTS[b] - POINTS[a])[0];
+        const total = Object.values(p.tiers).reduce((sum, t) => sum + POINTS[t], 0);
+        return { ...p, best, total };
       });
     }
 
     function skinUrl(ign) {
       return `https://mc-heads.net/avatar/${encodeURIComponent(ign)}/128`;
+    }
+
+    function placeClass(index) {
+      return index < 3 ? `p${index + 1}` : "";
     }
 
     function chip(mode, tier) {
@@ -344,21 +381,26 @@
       let rows;
       if (activeTab === "Overall") {
         rows = players
-          .sort((a, b) => tierRank(b.best) - tierRank(a.best))
+          .sort((a, b) => b.total - a.total)
           .map(p => ({
             ign: p.ign,
             tierClass: tierClass(p.best),
+            meta: `${p.total} points · ${rankTitle(p.total)}`,
             chips: MODES.filter(m => p.tiers[m.name]).map(m => chip(m.name, p.tiers[m.name])).join(""),
           }));
       } else {
         rows = players
           .filter(p => p.tiers[activeTab])
-          .sort((a, b) => tierRank(b.tiers[activeTab]) - tierRank(a.tiers[activeTab]))
-          .map(p => ({
-            ign: p.ign,
-            tierClass: tierClass(p.tiers[activeTab]),
-            chips: chip(activeTab, p.tiers[activeTab]),
-          }));
+          .sort((a, b) => POINTS[b.tiers[activeTab]] - POINTS[a.tiers[activeTab]])
+          .map(p => {
+            const tier = p.tiers[activeTab];
+            return {
+              ign: p.ign,
+              tierClass: tierClass(tier),
+              meta: `${POINTS[tier]} points in ${activeTab}`,
+              chips: chip(activeTab, tier),
+            };
+          });
       }
 
       if (rows.length === 0) {
@@ -368,12 +410,14 @@
 
       list.innerHTML = rows.map((r, i) => `
         <div class="row ${r.tierClass}" style="animation-delay:${i * 0.05}s">
+          <div class="place ${placeClass(i)}">#${i + 1}</div>
           <div class="face">
             <img src="${skinUrl(r.ign)}" alt="${escapeHtml(r.ign)} skin" loading="lazy"
                  onerror="this.style.visibility='hidden'">
           </div>
           <div class="info">
             <div class="name">${escapeHtml(r.ign)}</div>
+            <div class="meta">${escapeHtml(r.meta)}</div>
             <div class="chips">${r.chips}</div>
           </div>
         </div>
